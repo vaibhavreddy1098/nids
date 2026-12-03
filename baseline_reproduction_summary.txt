@@ -1,0 +1,28 @@
+GraphIDS baseline reproduction | NF-UNSW-NB15-v3
+Status — Completed PyG training and test evaluation
+Upstream commit — 2feac6a369e9acfd660b6faf7c38100d7dd13453 (main)
+Hardware — Windows 11 Home 64-bit, Intel Core i7-12650H, 15.68 GiB usable RAM, RTX 3050 Laptop GPU (4,096 MiB VRAM), NVIDIA driver 610.91
+Environment — Python 3.12.8, uv 0.11.6, PyTorch 2.8.0+cu128, PyG 2.7.0, pyg_lib 0.5.0+pt28cu128
+Dataset — 2,365,424 flows, 55 columns, 49 model input features, stratified split, seed 24
+Smoke test — 25 passed
+Pretrained evaluation — The bundled DGL checkpoint failed strict loading in PyG because the encoder keys and transformer dimensions differ.
+Baseline command — uv run main.py --data_dir data/ --config configs/NF-UNSW-NB15-v3.yaml
+Runtime settings — WANDB_MODE=offline, UV_NO_SYNC=1, GRAPHIDS_LOADER_WORKERS=0
+Run adjustments — Used official CUDA 12.8 wheels on Windows and switched to zero DataLoader workers after the first launch failed during worker startup. Added timing and test flow ID capture. Used the upstream model, loss, split, and baseline hyperparameters.
+Epoch 1 — 27.77 s including validation (46 min 17 s projected for 100 epochs)
+Total training time — 12 min 44.22 s (early stopping after 27 epochs)
+Peak GPU VRAM — 533.98 MiB PyTorch allocated, with 809 MiB peak sampled device usage
+Inference latency — 4.78 µs/flow (1.132 s over 236,543 test flows, including data loading and test flow ID capture)
+Test PR-AUC (average precision) — 0.994504 (99.45%)
+Test macro F1 — 0.999050 (99.90%)
+Test FPR — 0.0206% (46/223,773 benign flows flagged)
+Per-attack detection rates at the validation-selected threshold
+  Analysis — 100.00% (122/122)
+  Backdoor — 100.00% (466/466)
+  DoS — 100.00% (598/598)
+  Exploits — 100.00% (4,275/4,275)
+  Fuzzers — 100.00% (3,382/3,382)
+  Generic — 100.00% (1,965/1,965)
+  Reconnaissance — 100.00% (1,708/1,708)
+  Shellcode — 100.00% (238/238)
+  Worms — 100.00% (16/16)
